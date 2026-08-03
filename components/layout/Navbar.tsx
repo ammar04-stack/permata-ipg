@@ -1,17 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 
+const menu = [
+  {
+    name: "Utama",
+    href: "/",
+  },
+  {
+    name: "Korporat",
+    href: "/korporat",
+  },
+  {
+    name: "Program",
+    href: "/program",
+  },
+  {
+    name: "Galeri",
+    href: "/galeri",
+  },
+  {
+    name: "Hubungi",
+    href: "/hubungi",
+  },
+];
+
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 30);
     };
 
     window.addEventListener("scroll", handleScroll);
@@ -19,99 +42,99 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const menu = [
-    { name: "Home", href: "/" },
-    { name: "Korporat", href: "/korporat" },
-    { name: "Program", href: "/program" },
-  ];
-
   return (
     <header
       className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${
         scrolled
-          ? "bg-black/80 backdrop-blur-xl shadow-lg"
+          ? "bg-slate-950/80 backdrop-blur-xl shadow-xl"
           : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
 
         {/* Logo */}
+
         <Link href="/" className="flex items-center gap-3">
 
           <Image
             src="/images/logo/permata-logo.png"
-            alt="PERMATA"
-            width={50}
-            height={50}
+            alt="PERMATA IPG"
+            width={55}
+            height={55}
           />
 
-          <div className="hidden md:block">
-            <h2 className="font-bold text-lg">
+          <div>
+
+            <h2 className="text-lg font-bold text-white">
               PERMATA IPG
             </h2>
 
             <p className="text-xs text-gray-300">
               Portal Rasmi
             </p>
+
           </div>
 
         </Link>
 
-        {/* Desktop Menu */}
-        <nav className="hidden gap-10 lg:flex">
+        {/* Desktop */}
+
+        <nav className="hidden items-center gap-8 lg:flex">
 
           {menu.map((item) => (
+
             <Link
               key={item.name}
               href={item.href}
-              className="transition hover:text-teal-400"
+              className="font-medium text-white transition hover:text-teal-400"
             >
               {item.name}
             </Link>
+
           ))}
+
+          <Link
+            href="/login"
+            className="rounded-xl bg-teal-500 px-6 py-3 font-semibold text-white transition hover:bg-teal-600"
+          >
+            Login Admin
+          </Link>
 
         </nav>
 
-        {/* Login */}
-        <Link
-          href="/login"
-          className="hidden rounded-xl bg-teal-500 px-5 py-3 font-semibold transition hover:bg-teal-600 lg:block"
-        >
-          Login Admin
-        </Link>
+        {/* Mobile */}
 
-        {/* Mobile Button */}
         <button
           onClick={() => setOpen(!open)}
-          className="lg:hidden"
+          className="text-white lg:hidden"
         >
           {open ? <X size={30} /> : <Menu size={30} />}
         </button>
 
       </div>
 
-      {/* Mobile Menu */}
-
       {open && (
-        <div className="border-t border-white/10 bg-black/95 lg:hidden">
+
+        <div className="border-t border-white/10 bg-slate-950 lg:hidden">
 
           <nav className="flex flex-col p-6">
 
             {menu.map((item) => (
+
               <Link
                 key={item.name}
                 href={item.href}
-                className="py-4"
+                className="py-4 text-white"
                 onClick={() => setOpen(false)}
               >
                 {item.name}
               </Link>
+
             ))}
 
             <Link
               href="/login"
-              className="mt-6 rounded-xl bg-teal-500 py-3 text-center font-semibold"
-              onClick={() => setOpen(false)}
+              className="mt-4 rounded-xl bg-teal-500 px-5 py-3 text-center font-semibold text-white"
             >
               Login Admin
             </Link>
@@ -119,7 +142,9 @@ export default function Navbar() {
           </nav>
 
         </div>
+
       )}
+
     </header>
   );
 }
