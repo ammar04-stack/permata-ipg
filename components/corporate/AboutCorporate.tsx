@@ -17,7 +17,7 @@ export default function AboutCorporate() {
             Persatuan Mahasiswa Anak Terengganu IPG (PERMATA IPG)
             merupakan sebuah persatuan yang menghimpunkan mahasiswa
             kelahiran Negeri Terengganu yang sedang mengikuti pengajian
-            di Institut Pendidikan Guru Kampus Dato' Razali Ismail.
+            di Institut Pendidikan Guru Kampus Dato&apos; Razali Ismail.
 
             <br /><br />
 

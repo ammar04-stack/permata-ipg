@@ -1,6 +1,7 @@
 import CorporateHero from "@/components/corporate/CorporateHero";
 import AboutCorporate from "@/components/corporate/AboutCorporate";
 import VisionMission from "@/components/corporate/VisionMission";
+import AMTSection from "@/components/corporate/AMTSection";
 
 export default function CorporatePage() {
   return (
@@ -8,6 +9,7 @@ export default function CorporatePage() {
       <CorporateHero />
       <AboutCorporate />
       <VisionMission />
+      <AMTSection />
     </>
   );
 }
