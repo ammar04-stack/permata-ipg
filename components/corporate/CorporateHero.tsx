@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function CorporateHero() {
   return (
-    <section className="relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950">
+    <section className="relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-linear-to-br from-slate-950 via-slate-900 to-teal-950">
 
       {/* Overlay */}
       <div className="absolute inset-0 bg-black/40" />

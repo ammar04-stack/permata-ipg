@@ -34,7 +34,7 @@ export default function ProgramSection() {
               <div className="relative h-60">
 
                 <Image
-                  src={program.image}
+                  src={program.cover}
                   alt={program.title}
                   fill
                   className="object-cover"

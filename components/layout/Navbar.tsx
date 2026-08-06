@@ -19,12 +19,12 @@ const menu = [
     href: "/program",
   },
   {
-    name: "Galeri",
-    href: "/galeri",
+    name: "Media",
+    href: "/media",
   },
   {
     name: "Hubungi",
-    href: "/hubungi",
+    href: "/hubungi-kami",
   },
 ];
 
