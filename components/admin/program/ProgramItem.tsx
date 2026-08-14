@@ -28,7 +28,7 @@ export default function ProgramItem({
 
         <div>
 
-          <h2 className="text-xl font-bold">
+          <h2 className="text-xl text-black font-bold">
             {program.title}
           </h2>
 

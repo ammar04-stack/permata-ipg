@@ -21,7 +21,17 @@ export default function ProgramModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
 
-      <div className="relative w-full max-w-3xl rounded-3xl bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-300">
+      <div
+  className="
+    w-full
+    max-w-5xl
+    max-h-[90vh]
+    overflow-hidden
+    rounded-3xl
+    bg-white
+    shadow-2xl
+  "
+>
 
         {/* Header */}
 
@@ -42,9 +52,18 @@ export default function ProgramModal({
 
         {/* Content */}
 
-        <div className="p-8">
-          {children}
-        </div>
+        <div
+  className="
+    max-h-[calc(90vh-90px)]
+    overflow-y-auto
+    p-8
+    scrollbar-thin
+    scrollbar-thumb-slate-400
+    scrollbar-track-transparent
+  "
+>
+  {children}
+</div>
 
       </div>
 

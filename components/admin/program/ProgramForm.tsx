@@ -8,8 +8,9 @@ import {
   createProgram,
   updateProgram,
 } from "@/lib/services/program.service";
-import { uploadProgramImage } from "@/lib/services/storage.service";
-import GalleryManager from "./GalleryManager";
+import { uploadImage } from "@/lib/services/storage.service";
+import LoadingButton from "@/components/admin/common/LoadingButton";
+import ImageUpload from "@/components/admin/common/ImageUpload";
 
 interface Props {
   program?: Program | null;
@@ -171,43 +172,11 @@ export default function ProgramForm({
           Cover Program
         </label>
 
-        <input
-          type="file"
-          accept="image/*"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-
-            if (!file) return;
-
-            try {
-              setUploading(true);
-
-              const url = await uploadProgramImage(file);
-
-              console.log("URL GAMBAR:", url);
-
-              setCover(url);
-            } catch (err) {
-              console.error(err);
-              alert("Gagal memuat naik gambar.");
-            } finally {
-              setUploading(false);
-            }
-          }}
-          className="w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-800"
+        <ImageUpload
+          value={cover}
+          uploadFunction={(file) => uploadImage("programs", file)}
+          onChange={setCover}
         />
-
-        {uploading && (
-          <p className="mt-2 text-blue-600">
-            Sedang memuat naik gambar...
-          </p>
-        )}
-
-        {cover && (
-          <p className="mt-2 text-green-600">
-            ✓ Gambar berjaya dimuat naik.
-          </p>
-        )}
       </div>
 
       {/* Featured */}
@@ -241,17 +210,6 @@ export default function ProgramForm({
         />
       </div>
 
-{program && (
-  <div className="border-t pt-8">
-    <h3 className="mb-4 text-xl font-semibold text-slate-900">
-      Galeri Program
-    </h3>
-
-    <GalleryManager
-      programId={program.id}
-    />
-  </div>
-)}
       {/* Button */}
 
       <div className="flex justify-end gap-4">
@@ -263,15 +221,11 @@ export default function ProgramForm({
           Batal
         </button>
 
-        <button
-          type="submit"
-          disabled={uploading}
-          className="rounded-xl bg-teal-500 px-6 py-3 text-white hover:bg-teal-600 disabled:opacity-50"
+        <LoadingButton
+        loading={uploading}
         >
-          {uploading
-            ? "Memuat naik..."
-            : "Simpan Program"}
-        </button>
+         Simpan Program
+        </LoadingButton>
       </div>
       
     </form>

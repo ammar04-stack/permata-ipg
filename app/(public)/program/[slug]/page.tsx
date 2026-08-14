@@ -1,57 +1,243 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { getProgram } from "@/lib/services/program.service";
-import RelatedPrograms from "@/components/program/RelatedPrograms";
+
+import {
+  getProgram,
+} from "@/lib/services/program.service";
+
+import {
+  getGalleryByProgram,
+} from "@/lib/services/gallery.service";
+
 
 export default async function ProgramPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-
   const { slug } = await params;
 
-  const program = await getProgram(slug);
+  const program =
+    await getProgram(slug);
 
-if (!program) {
-  notFound();
-}
+  if (!program) {
+    notFound();
+  }
+
+  // =====================================================
+  // GALLERY
+  // =====================================================
+
+  const gallery =
+    await getGalleryByProgram(
+      program.id
+    );
 
   return (
-    <>
+    <main className="bg-slate-950">
 
-      {/* Hero */}
-      <section className="relative h-[500px]">
+      {/* ================================================= */}
+      {/* HERO */}
+      {/* ================================================= */}
 
-        <Image
-          src={program.cover}
-          alt={program.title}
-          fill
-          priority
-          className="object-cover"
-        />
+      {/* ================================================= */}
+{/* HERO */}
+{/* ================================================= */}
 
-        <div className="absolute inset-0 bg-black/60" />
+<section className="relative min-h-[580px] overflow-hidden">
 
-        <div className="absolute inset-0 flex items-center">
+  {/* GAMBAR */}
 
-          <div className="mx-auto max-w-7xl px-6">
+  <Image
+    src={program.cover}
+    alt={program.title}
+    fill
+    priority
+    sizes="100vw"
+    className="object-cover"
+  />
 
-            <span className="rounded-full bg-teal-500/20 px-4 py-2 text-teal-300">
-              {program.category}
-            </span>
 
-            <h1 className="mt-6 text-5xl font-bold text-white">
-              {program.title}
-            </h1>
+  {/* OVERLAY */}
 
-            <p className="mt-5 text-lg text-gray-200">
-              📅 {program.date}
+  <div className="absolute inset-0 bg-black/60" />
+
+  <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
+
+
+{/* ================================================= */}
+{/* KANDUNGAN HERO */}
+{/* ================================================= */}
+
+<div className="absolute left-6 top-1/2 -translate-y-1/2 md:left-8 lg:left-12 xl:left-16">
+
+  <div
+    className="
+      w-full
+      px-6
+      sm:px-8
+      md:px-12
+      lg:pl-[140px]
+      lg:pr-16
+      xl:pl-[160px]
+      xl:pr-20
+    "
+  >
+
+    <div className="max-w-[1200px]">
+
+      {/* KATEGORI */}
+
+      <span
+        className="
+          inline-flex
+          rounded-full
+          bg-teal-500/20
+          px-4
+          py-2
+          font-medium
+          text-teal-300
+          backdrop-blur-sm
+        "
+      >
+        {program.category}
+      </span>
+
+
+      {/* TAJUK */}
+
+      <h1
+        className="
+          mt-6
+          max-w-[1150px]
+          text-4xl
+          font-bold
+          leading-[1.1]
+          text-white
+          md:text-5xl
+          lg:text-6xl
+        "
+      >
+        {program.title}
+      </h1>
+
+
+      {/* MAKLUMAT */}
+
+      <div className="mt-7 space-y-3">
+
+        <p className="text-lg text-gray-200">
+          📅 {program.date}
+        </p>
+
+        <p className="text-lg text-gray-200">
+          📍 {program.location}
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+</section>
+
+
+      {/* ================================================= */}
+      {/* PENGENALAN PROGRAM */}
+      {/* ================================================= */}
+
+      <section className="bg-slate-950 px-6 py-24 lg:px-12 ">
+
+        <div className="mx-auto w-full max-w-8xl">
+
+          <div
+  className="
+    min-h-[380px]
+    rounded-3xl
+    bg-slate-900/60
+    px-10
+    py-12
+    lg:min-h-[420px]
+    lg:px-16
+    lg:py-16
+  "
+>
+
+            {/* Tajuk */}
+
+            <p className="text-sm font-semibold uppercase tracking-[0.35em] text-teal-400">
+              Mengenai Program
             </p>
 
-            <p className="mt-2 text-lg text-gray-200">
-              📍 {program.location}
+            <h2 className="mt-3 text-4xl font-bold text-white">
+              Pengenalan Program
+            </h2>
+
+
+            {/* Penerangan */}
+
+            <p
+              className="
+                mt-7
+                max-w-4xl
+                text-lg
+                leading-9
+                text-gray-300
+              "
+            >
+              {program.description}
             </p>
+
+
+            {/* =========================================== */}
+            {/* GALLERY BUTTON */}
+            {/* =========================================== */}
+
+            {gallery?.drive_url && (
+
+              <div className="mt-10">
+
+                <a
+                  href={gallery.drive_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="
+                    inline-flex
+                    items-center
+                    gap-3
+                    rounded-xl
+                    bg-teal-500
+                    px-7
+                    py-4
+                    font-semibold
+                    text-white
+                    shadow-lg
+                    transition-all
+                    duration-300
+                    hover:-translate-y-0.5
+                    hover:bg-teal-400
+                    hover:shadow-xl
+                    hover:shadow-teal-500/20
+                  "
+                >
+                  <span className="text-xl">
+                    🖼️
+                  </span>
+
+                  Lihat Galeri Program
+
+                  <span>
+                    →
+                  </span>
+
+                </a>
+
+              </div>
+
+            )}
 
           </div>
 
@@ -59,24 +245,6 @@ if (!program) {
 
       </section>
 
-      {/* Pengenalan */}
-
-      <section className="bg-slate-950 py-24">
-
-        <div className="mx-auto max-w-5xl px-6">
-
-          <h2 className="text-4xl font-bold text-white">
-            Pengenalan Program
-          </h2>
-
-          <p className="mt-8 leading-9 text-gray-300">
-            {program.description}
-          </p>
-
-        </div>
-
-      </section>
-
-    </>
+    </main>
   );
 }

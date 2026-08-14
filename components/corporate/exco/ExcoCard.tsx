@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
+
 import {
   CheckCircle2,
   ChevronLeft,
@@ -12,8 +13,48 @@ interface ExcoCardProps {
   name: string;
   position: string;
   portfolio: string;
-  tasks: string[];
-  images: string[];
+  tasks: string[] | string;
+  images: string[] | string;
+}
+
+// =====================================================
+// NORMALISE ARRAY
+// =====================================================
+
+function normalizeStringArray(
+  value: string[] | string
+): string[] {
+  if (Array.isArray(value)) {
+    return value.filter(
+      (item): item is string =>
+        typeof item === "string" &&
+        item.trim() !== ""
+    );
+  }
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+
+    if (!trimmed) {
+      return [];
+    }
+
+    try {
+      const parsed = JSON.parse(trimmed);
+
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (item): item is string =>
+            typeof item === "string" &&
+            item.trim() !== ""
+        );
+      }
+    } catch {
+      return [trimmed];
+    }
+  }
+
+  return [];
 }
 
 export default function ExcoCard({
@@ -24,104 +65,173 @@ export default function ExcoCard({
   images,
 }: ExcoCardProps) {
   const [current, setCurrent] = useState(0);
-  const nextImage = () => {
-  setCurrent((prev) => (prev + 1) % images.length);
-};
 
-const prevImage = () => {
-  setCurrent((prev) =>
-    prev === 0 ? images.length - 1 : prev - 1
-  );
-};
+  // =====================================================
+  // SAFE DATA
+  // =====================================================
+
+  const safeImages =
+    normalizeStringArray(images);
+
+  const safeTasks =
+    normalizeStringArray(tasks);
+
+  // =====================================================
+  // SLIDER
+  // =====================================================
+
+  function nextImage() {
+    if (safeImages.length <= 1) {
+      return;
+    }
+
+    setCurrent(
+      (prev) =>
+        (prev + 1) % safeImages.length
+    );
+  }
+
+  function prevImage() {
+    if (safeImages.length <= 1) {
+      return;
+    }
+
+    setCurrent((prev) =>
+      prev === 0
+        ? safeImages.length - 1
+        : prev - 1
+    );
+  }
+
+  const currentImage =
+    safeImages[current] ??
+    safeImages[0] ??
+    null;
+
+  // =====================================================
+  // UI
+  // =====================================================
 
   return (
-    <div
-      className="overflow-hidden rounded-3xl bg-slate-900 shadow-xl transition-all duration-500 hover:shadow-teal-500/20"
-    >
-      <div className="grid md:grid-cols-2">
+    <div className="overflow-hidden rounded-3xl bg-slate-900 shadow-lg">
 
-{/* ================= GAMBAR ================= */}
+      <div className="grid items-stretch lg:grid-cols-[340px_1fr] lg:gap-10">
 
-<div className="flex flex-col items-center justify-center bg-slate-950 p-8">
+        {/* ================================================= */}
+        {/* GAMBAR */}
+        {/* ================================================= */}
 
-  <div className="relative h-[430px] w-[300px] overflow-hidden rounded-3xl shadow-2xl">
+        <div className="flex flex-col items-center justify-center bg-slate-950 px-6 py-8">
 
-    <Image
-      src={images[current]}
-      alt={name}
-      fill
-      sizes="300px"
-      className={`object-cover transition-all duration-500 $`}
-    />
-    <button
-  onClick={prevImage}
-  className="
-    absolute
-    left-4
-    top-1/2
-    -translate-y-1/2
-    rounded-full
-    bg-black/40
-    p-2
-    text-white
-    transition
-    hover:bg-teal-500
-  "
->
-  <ChevronLeft size={22} />
-</button>
+          <div className="relative h-[400px] w-[280px] overflow-hidden rounded-3xl bg-slate-900 shadow-xl">
 
-<button
-  onClick={nextImage}
-  className="
-    absolute
-    right-4
-    top-1/2
-    -translate-y-1/2
-    rounded-full
-    bg-black/40
-    p-2
-    text-white
-    transition
-    hover:bg-teal-500
-  "
->
-  <ChevronRight size={22} />
-</button>
+            {currentImage ? (
+              <Image
+                src={currentImage}
+                alt={name}
+                fill
+                sizes="280px"
+                className="object-cover transition-all duration-500"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center px-6 text-center text-sm text-slate-500">
+                Tiada gambar EXCO
+              </div>
+            )}
 
-  </div>
+            {/* Navigasi gambar */}
 
-  {/* Indicator */}
+            {safeImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={prevImage}
+                  aria-label="Gambar sebelumnya"
+                  className="
+                    absolute
+                    left-3
+                    top-1/2
+                    -translate-y-1/2
+                    rounded-full
+                    bg-black/50
+                    p-2
+                    text-white
+                    backdrop-blur-sm
+                    transition
+                    hover:bg-teal-500
+                  "
+                >
+                  <ChevronLeft size={20} />
+                </button>
 
-  <div className="mt-6 flex gap-2">
+                <button
+                  type="button"
+                  onClick={nextImage}
+                  aria-label="Gambar seterusnya"
+                  className="
+                    absolute
+                    right-3
+                    top-1/2
+                    -translate-y-1/2
+                    rounded-full
+                    bg-black/50
+                    p-2
+                    text-white
+                    backdrop-blur-sm
+                    transition
+                    hover:bg-teal-500
+                  "
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </>
+            )}
 
-    {images.map((_, index) => (
+          </div>
 
-      <button
-  key={index}
-  onClick={() => setCurrent(index)}
-  className={`h-2 rounded-full transition-all duration-300 ${
-    current === index
-      ? "w-8 bg-teal-400"
-      : "w-2 bg-slate-500 hover:bg-slate-300"
-  }`}
-/>
+          {/* Indicator */}
 
-    ))}
+          {safeImages.length > 1 && (
+            <div className="mt-5 flex gap-2">
 
-  </div>
+              {safeImages.map(
+                (_, index) => (
 
-</div>
+                  <button
+                    key={index}
+                    type="button"
+                    onClick={() =>
+                      setCurrent(index)
+                    }
+                    aria-label={`Lihat gambar ${
+                      index + 1
+                    }`}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      current === index
+                        ? "w-8 bg-teal-400"
+                        : "w-2 bg-slate-500 hover:bg-slate-300"
+                    }`}
+                  />
 
-        {/* ================= MAKLUMAT ================= */}
+                )
+              )}
 
-        <div className="flex flex-col justify-center p-10">
+            </div>
+          )}
 
-          <p className="text-sm uppercase tracking-[0.25em] text-teal-400">
+        </div>
+
+        {/* ================================================= */}
+        {/* MAKLUMAT */}
+        {/* ================================================= */}
+
+        <div className="flex flex-col justify-center px-8 py-10 lg:px-12">
+
+          <p className="text-sm uppercase tracking-[0.3em] text-teal-400">
             {portfolio}
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold text-white">
+          <h2 className="mt-3 text-3xl font-bold text-white lg:text-4xl">
             {name}
           </h2>
 
@@ -135,30 +245,44 @@ const prevImage = () => {
             Portfolio Tugas
           </h3>
 
-          <div className="space-y-4">
+          {/* ================================================= */}
+          {/* SENARAI TUGAS */}
+          {/* ================================================= */}
 
-            {tasks.map((task, index) => (
-              <div
-                key={index}
-                className="flex items-start gap-3"
-              >
-                <CheckCircle2
-                  size={20}
-                  className="mt-1 text-teal-400"
-                />
+          {safeTasks.length > 0 ? (
+            <div className="space-y-4">
 
-                <p className="leading-7 text-gray-300">
-                  {task}
-                </p>
+              {safeTasks.map(
+                (task, index) => (
 
-              </div>
-            ))}
+                  <div
+                    key={index}
+                    className="flex items-start gap-3"
+                  >
+                    <CheckCircle2
+                      size={20}
+                      className="mt-1 shrink-0 text-teal-400"
+                    />
 
-          </div>
+                    <p className="leading-7 text-gray-300">
+                      {task}
+                    </p>
+                  </div>
+
+                )
+              )}
+
+            </div>
+          ) : (
+            <p className="text-gray-500">
+              Tiada portfolio tugas dipaparkan.
+            </p>
+          )}
 
         </div>
 
       </div>
+
     </div>
   );
 }

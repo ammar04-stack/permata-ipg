@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { SiteSettings } from "@/lib/types/settings";
 
 const menu = [
   {
@@ -28,7 +29,11 @@ const menu = [
   },
 ];
 
-export default function Navbar() {
+interface Props {
+  settings: SiteSettings | null;
+}
+
+export default function Navbar({ settings }: Props) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -50,77 +55,96 @@ export default function Navbar() {
           : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
+      {/* =========================
+          NAVBAR CONTAINER
+      ========================= */}
 
-        {/* Logo */}
+      <div className="flex h-20 w-full items-center justify-between">
 
-        <Link href="/" className="flex items-center gap-3">
+        {/* =========================
+            LOGO
+        ========================= */}
 
+        <Link
+          href="/"
+          className="ml-8 flex shrink-0 items-center gap-3 lg:ml-10 xl:ml-12"
+        >
           <Image
-            src="/images/logo/permata-logo.png"
-            alt="PERMATA IPG"
+            src={
+              settings?.logo_url ||
+              "/images/logo/permata-logo.png"
+            }
+            alt={settings?.site_name || "PERMATA IPG"}
             width={55}
             height={55}
+            className="object-contain"
           />
 
           <div>
-
             <h2 className="text-lg font-bold text-white">
-              PERMATA IPG
+              {settings?.site_name || "PERMATA IPG"}
             </h2>
 
             <p className="text-xs text-gray-300">
               Portal Rasmi
             </p>
-
           </div>
-
         </Link>
 
-        {/* Desktop */}
+        {/* =========================
+            DESKTOP NAVIGATION
+        ========================= */}
 
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav className="mr-8 hidden items-center gap-10 lg:mr-10 lg:flex xl:mr-12">
 
           {menu.map((item) => (
-
             <Link
               key={item.name}
               href={item.href}
-              className="font-medium text-white transition hover:text-teal-400"
+              className="whitespace-nowrap text-base font-semibold text-white transition duration-300 hover:text-teal-400"
             >
               {item.name}
             </Link>
-
           ))}
 
+          {/* LOGIN ADMIN */}
+
           <Link
-            href="/login"
-            className="rounded-xl bg-teal-500 px-6 py-3 font-semibold text-white transition hover:bg-teal-600"
-          >
-            Login Admin
-          </Link>
+  href="/login"
+  className="ml-2 flex h-8 min-w-[110px] items-center justify-center rounded-full bg-teal-500 px-8 text-base font-semibold text-white shadow-lg transition-all duration-300 hover:bg-teal-400 hover:shadow-xl hover:shadow-teal-500/20"
+>
+  Login Admin
+</Link>
 
         </nav>
 
-        {/* Mobile */}
+        {/* =========================
+            MOBILE BUTTON
+        ========================= */}
 
         <button
           onClick={() => setOpen(!open)}
           className="text-white lg:hidden"
+          aria-label="Buka menu"
         >
-          {open ? <X size={30} /> : <Menu size={30} />}
+          {open ? (
+            <X size={30} />
+          ) : (
+            <Menu size={30} />
+          )}
         </button>
-
       </div>
 
-      {open && (
+      {/* =========================
+          MOBILE MENU
+      ========================= */}
 
+      {open && (
         <div className="border-t border-white/10 bg-slate-950 lg:hidden">
 
           <nav className="flex flex-col p-6">
 
             {menu.map((item) => (
-
               <Link
                 key={item.name}
                 href={item.href}
@@ -129,22 +153,19 @@ export default function Navbar() {
               >
                 {item.name}
               </Link>
-
             ))}
 
             <Link
               href="/login"
-              className="mt-4 rounded-xl bg-teal-500 px-5 py-3 text-center font-semibold text-white"
+              className="mt-4 rounded-full bg-teal-500 px-7 py-4 text-center font-bold text-white transition hover:bg-teal-400"
+              onClick={() => setOpen(false)}
             >
               Login Admin
             </Link>
 
           </nav>
-
         </div>
-
       )}
-
     </header>
   );
 }

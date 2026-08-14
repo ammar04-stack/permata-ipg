@@ -1,8 +1,73 @@
-import { Bell, CircleUserRound } from "lucide-react";
+"use client";
+
+import {
+  Bell,
+  CircleUserRound,
+} from "lucide-react";
+
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  createClient,
+} from "@/lib/auth/client";
+
+import LogoutButton from "./common/LogoutButton";
 
 export default function Topbar() {
+  const [email, setEmail] =
+    useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadUser() {
+      const supabase =
+        createClient();
+
+      const {
+        data: { user },
+      } =
+        await supabase.auth.getUser();
+
+      if (
+        !cancelled &&
+        user
+      ) {
+        setEmail(
+          user.email ?? ""
+        );
+      }
+    }
+
+    loadUser();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
-    <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-8">
+    <header
+      className="
+        sticky
+        top-0
+        z-30
+        flex
+        h-20
+        items-center
+        justify-between
+        border-b
+        border-slate-200
+        bg-white/95
+        px-8
+        backdrop-blur-xl
+      "
+    >
+
+      {/* Kiri */}
 
       <div>
 
@@ -16,30 +81,43 @@ export default function Topbar() {
 
       </div>
 
-      <div className="flex items-center gap-5">
 
-        <Bell
-          size={22}
-          className="cursor-pointer text-slate-500"
-        />
+      {/* Kanan */}
+
+      <div className="flex items-center gap-6">
+
+        <button
+          type="button"
+          className="text-slate-500 transition hover:text-teal-500"
+          aria-label="Notifikasi"
+        >
+          <Bell size={22} />
+        </button>
+
 
         <div className="flex items-center gap-3">
 
-          <CircleUserRound size={38} />
+          <CircleUserRound
+            size={38}
+            className="text-slate-700"
+          />
 
           <div>
 
-            <p className="font-semibold">
+            <p className="font-semibold text-slate-800">
               Administrator
             </p>
 
             <p className="text-sm text-slate-500">
-              admin@permata.my
+              {email}
             </p>
 
           </div>
 
         </div>
+
+
+        <LogoutButton />
 
       </div>
 

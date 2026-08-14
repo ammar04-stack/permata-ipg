@@ -1,107 +1,65 @@
-import {
-  CalendarDays,
-  Images,
-  Users,
-  Shield,
-  Plus,
-  FolderPlus,
-  UserPlus,
-  Settings,
-} from "lucide-react";
+import PageHeader from "@/components/admin/common/PageHeader";
 
-import StatCard from "@/components/admin/StatCard";
-import QuickAction from "@/components/admin/QuickAction";
-import RecentProgram from "@/components/admin/RecentProgram";
+import DashboardStats from "@/components/admin/dashboard/DashboardStats";
+import RecentPrograms from "@/components/admin/dashboard/RecentPrograms";
 
-export default function AdminDashboard() {
+import { getPrograms } from "@/lib/services/program.service";
+import { getCommittees } from "@/lib/services/committee.service";
+
+export default async function AdminDashboard() {
+
+  // =========================
+  // LOAD DATA
+  // =========================
+
+  const [programs, committees] = await Promise.all([
+    getPrograms(),
+    getCommittees(),
+  ]);
+
+  // =========================
+  // STATISTICS
+  // =========================
+
+  const amtCount = committees.filter(
+    (committee) =>
+      committee.group_name === "AMT"
+  ).length;
+
+  const excoCount = committees.filter(
+    (committee) =>
+      committee.group_name === "EXCO"
+  ).length;
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
 
-      <div>
+      {/* =========================
+          HEADER
+      ========================= */}
 
-        <h1 className="text-4xl font-bold text-slate-800">
-          Dashboard
-        </h1>
+      <PageHeader
+        title="Dashboard"
+        description="Selamat datang ke panel pengurusan PERMATA IPG."
+      />
 
-        <p className="mt-2 text-slate-500">
-          Selamat datang ke PERMATA CMS.
-        </p>
+      {/* =========================
+          STATISTICS
+      ========================= */}
 
-      </div>
+      <DashboardStats
+        programs={programs.length}
+        amt={amtCount}
+        exco={excoCount}
+      />
 
-      {/* Statistik */}
+      {/* =========================
+          RECENT PROGRAMS
+      ========================= */}
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-
-        <StatCard
-          title="Program"
-          value={2}
-          icon={CalendarDays}
-          color="bg-teal-500"
-        />
-
-        <StatCard
-          title="Album Galeri"
-          value={2}
-          icon={Images}
-          color="bg-sky-500"
-        />
-
-        <StatCard
-          title="AMT"
-          value={7}
-          icon={Users}
-          color="bg-emerald-500"
-        />
-
-        <StatCard
-          title="Exco"
-          value={20}
-          icon={Shield}
-          color="bg-orange-500"
-        />
-
-      </div>
-
-      {/* Quick Action */}
-
-      <div>
-
-        <h2 className="mb-5 text-2xl font-bold text-slate-800">
-          Tindakan Pantas
-        </h2>
-
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-
-          <QuickAction
-            title="Tambah Program"
-            href="/admin/program"
-            icon={Plus}
-          />
-
-          <QuickAction
-            title="Tambah Galeri"
-            href="/admin/gallery"
-            icon={FolderPlus}
-          />
-
-          <QuickAction
-            title="Kemaskini AMT"
-            href="/admin/amt"
-            icon={UserPlus}
-          />
-
-          <QuickAction
-            title="Tetapan"
-            href="/admin/setting"
-            icon={Settings}
-          />
-
-        </div>
-
-      </div>
-
-      <RecentProgram />
+      <RecentPrograms
+        programs={programs}
+      />
 
     </div>
   );

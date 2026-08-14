@@ -1,61 +1,68 @@
 import { supabase } from "../supabase";
 
-export async function deleteProgramImage(url: string) {
-  const path = url.split("/programs/")[1];
+// ===============================
+// UNIVERSAL UPLOAD
+// ===============================
 
-  if (!path) return;
+export async function uploadImage(
+  bucket: string,
+  file: File
+): Promise<string> {
+  const extension = file.name.split(".").pop();
 
-  const { error } = await supabase.storage
-    .from("programs")
-    .remove([path]);
-
-  if (error) throw error;
-}
-
-export async function uploadProgramImage(file: File) {
-  const fileExt = file.name.split(".").pop();
-
-  const fileName = `${Date.now()}.${fileExt}`;
+  const fileName =
+    `${Date.now()}-${Math.random()
+      .toString(36)
+      .substring(2)}.${extension}`;
 
   const { error } = await supabase.storage
-    .from("programs")
-    .upload(fileName, file);
-
-  if (error) {
-  console.log(error);
-  throw error;
-}
-
-  const { data } = supabase.storage
-    .from("programs")
-    .getPublicUrl(fileName);
-
-  return data.publicUrl;
-}
-export async function uploadGalleryImage(file: File) {
-  const fileName = `${Date.now()}-${file.name}`;
-
-  const { error } = await supabase.storage
-    .from("program-gallery")
+    .from(bucket)
     .upload(fileName, file);
 
   if (error) throw error;
 
   const { data } = supabase.storage
-    .from("program-gallery")
+    .from(bucket)
     .getPublicUrl(fileName);
 
   return data.publicUrl;
 }
 
-export async function deleteGalleryStorage(url: string) {
-  const path = url.split("/program-gallery/")[1];
+// ===============================
+// DELETE
+// ===============================
 
-  if (!path) return;
+export async function deleteStorageImage(
+  bucket: string,
+  imageUrl: string
+) {
+  if (!imageUrl) return;
 
-  const { error } = await supabase.storage
-    .from("program-gallery")
-    .remove([path]);
+  const fileName =
+    imageUrl.split("/").pop();
 
-  if (error) throw error;
+  if (!fileName) return;
+
+  return await supabase.storage
+    .from(bucket)
+    .remove([fileName]);
+}
+
+// ===============================
+// COMMITTEE HELPER
+// ===============================
+
+export async function uploadCommitteeImage(
+  file: File
+) {
+  return uploadImage("committee", file);
+}
+
+export async function deleteCommitteeImage(
+  imageUrl: string
+) {
+  return deleteStorageImage(
+    "committee",
+    imageUrl
+  );
 }

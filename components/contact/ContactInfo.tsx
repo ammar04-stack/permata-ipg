@@ -9,70 +9,108 @@ import {
 
 import Link from "next/link";
 import Container from "@/components/common/Container";
-import { contact } from "@/data/contact";
 
-export default function ContactInfo() {
+import { SiteSettings } from "@/lib/types/settings";
+
+interface Props {
+  settings: SiteSettings | null;
+}
+
+export default function ContactInfo({
+  settings,
+}: Props) {
   return (
     <section className="bg-slate-950 py-24">
+
       <Container>
 
         <div className="grid gap-8 md:grid-cols-2">
 
-          {/* Alamat */}
+          {/* =========================
+              ALAMAT
+          ========================= */}
 
           <div className="rounded-3xl border border-slate-800 bg-slate-900 p-8 transition hover:-translate-y-2 hover:border-teal-500">
 
-            <MapPin className="mb-5 text-teal-400" size={30} />
+            <MapPin
+              className="mb-5 text-teal-400"
+              size={30}
+            />
 
             <h3 className="text-2xl font-bold text-white">
               Alamat
             </h3>
 
             <p className="mt-5 leading-8 text-gray-300">
-              {contact.address}
+              {settings?.address ||
+                "Alamat belum ditetapkan."}
             </p>
 
           </div>
 
-          {/* Telefon */}
+          {/* =========================
+              TELEFON
+          ========================= */}
 
           <div className="rounded-3xl border border-slate-800 bg-slate-900 p-8 transition hover:-translate-y-2 hover:border-teal-500">
 
-            <Phone className="mb-5 text-teal-400" size={30} />
+            <Phone
+              className="mb-5 text-teal-400"
+              size={30}
+            />
 
             <h3 className="text-2xl font-bold text-white">
               Telefon
             </h3>
 
-            <a
-              href={`tel:${contact.phone}`}
-              className="mt-5 block text-gray-300 hover:text-teal-400"
-            >
-              {contact.phone}
-            </a>
+            {settings?.phone ? (
+              <a
+                href={`tel:${settings.phone}`}
+                className="mt-5 block text-gray-300 hover:text-teal-400"
+              >
+                {settings.phone}
+              </a>
+            ) : (
+              <p className="mt-5 text-gray-500">
+                Belum ditetapkan.
+              </p>
+            )}
 
           </div>
 
-          {/* Emel */}
+          {/* =========================
+              EMEL
+          ========================= */}
 
           <div className="rounded-3xl border border-slate-800 bg-slate-900 p-8 transition hover:-translate-y-2 hover:border-teal-500">
 
-            <Mail className="mb-5 text-teal-400" size={30} />
+            <Mail
+              className="mb-5 text-teal-400"
+              size={30}
+            />
 
             <h3 className="text-2xl font-bold text-white">
               Emel
             </h3>
 
-            <a
-              href={`mailto:${contact.email}`}
-              className="mt-5 block text-gray-300 hover:text-teal-400 break-all"
-            >
-              {contact.email}
-            </a>
+            {settings?.email ? (
+              <a
+                href={`mailto:${settings.email}`}
+                className="mt-5 block break-all text-gray-300 hover:text-teal-400"
+              >
+                {settings.email}
+              </a>
+            ) : (
+              <p className="mt-5 text-gray-500">
+                Belum ditetapkan.
+              </p>
+            )}
 
           </div>
 
-          {/* Media Sosial */}
+          {/* =========================
+              MEDIA SOSIAL
+          ========================= */}
 
           <div className="rounded-3xl border border-slate-800 bg-slate-900 p-8 transition hover:-translate-y-2 hover:border-teal-500">
 
@@ -82,32 +120,49 @@ export default function ContactInfo() {
 
             <div className="space-y-5">
 
-              <Link
-                href={contact.facebook}
-                target="_blank"
-                className="flex items-center gap-3 text-gray-300 hover:text-teal-400"
-              >
-                <Globe size={22} />
-                Facebook
-              </Link>
+              {settings?.facebook_url && (
+                <Link
+                  href={settings.facebook_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-gray-300 hover:text-teal-400"
+                >
+                  <Globe size={22} />
+                  Facebook
+                </Link>
+              )}
 
-              <Link
-                href={contact.instagram}
-                target="_blank"
-                className="flex items-center gap-3 text-gray-300 hover:text-teal-400"
-              >
-                <Camera size={22} />
-                Instagram
-              </Link>
+              {settings?.instagram_url && (
+                <Link
+                  href={settings.instagram_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-gray-300 hover:text-teal-400"
+                >
+                  <Camera size={22} />
+                  Instagram
+                </Link>
+              )}
 
-              <Link
-                href={contact.tiktok}
-                target="_blank"
-                className="flex items-center gap-3 text-gray-300 hover:text-teal-400"
-              >
-                <Music2 size={22} />
-                TikTok
-              </Link>
+              {settings?.tiktok_url && (
+                <Link
+                  href={settings.tiktok_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-gray-300 hover:text-teal-400"
+                >
+                  <Music2 size={22} />
+                  TikTok
+                </Link>
+              )}
+
+              {!settings?.facebook_url &&
+                !settings?.instagram_url &&
+                !settings?.tiktok_url && (
+                  <p className="text-gray-500">
+                    Media sosial belum ditetapkan.
+                  </p>
+                )}
 
             </div>
 
@@ -116,6 +171,7 @@ export default function ContactInfo() {
         </div>
 
       </Container>
+
     </section>
   );
 }

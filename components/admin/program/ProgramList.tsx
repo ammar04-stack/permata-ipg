@@ -1,31 +1,27 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import { Program } from "@/lib/types/program";
 
 import ProgramItem from "./ProgramItem";
-
-import { Program } from "@/lib/types/program";
-import { getPrograms } from "@/lib/services/program.service";
+import EmptyState from "@/components/admin/common/EmptyState";
 
 interface Props {
+  programs: Program[];
   onEdit: (program: Program) => void;
   onDelete: (program: Program) => void;
 }
 
 export default function ProgramList({
+  programs,
   onEdit,
   onDelete,
 }: Props) {
-  const [programs, setPrograms] = useState<Program[]>([]);
-
-  useEffect(() => {
-    async function loadPrograms() {
-      const data = await getPrograms();
-      setPrograms(data);
-    }
-
-    loadPrograms();
-  }, []);
+  if (programs.length === 0) {
+    return (
+      <EmptyState
+        title="Tiada Program"
+        description="Klik 'Tambah Program' untuk mencipta program baharu."
+      />
+    );
+  }
 
   return (
     <div className="space-y-5">

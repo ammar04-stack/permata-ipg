@@ -1,19 +1,15 @@
-import Hero from "@/components/home/Hero";
-import Stats from "@/components/home/Stats";
+import HeroWrapper from "@/components/home/HeroWrapper";
 import About from "@/components/home/About";
 import President from "@/components/home/President";
-import ProgramSection from "@/components/home/ProgramSection";
-import UpcomingProgram from "@/components/home/UpcomingProgram";
+import Programs from "@/components/home/Programs";
 
 export default function Home() {
   return (
     <>
-      <Hero />
-      <Stats />
+      <HeroWrapper />
       <About />
       <President />
-      <ProgramSection />
-      <UpcomingProgram />
+      <Programs/>
     </>
   );
 }

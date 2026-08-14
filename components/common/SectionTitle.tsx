@@ -12,22 +12,38 @@ export default function SectionTitle({
   center = true,
 }: SectionTitleProps) {
   return (
-    <div className={center ? "text-center" : ""}>
-
-      <p className="uppercase tracking-[0.3em] text-teal-400 font-semibold">
+    <div
+      className={
+        center
+          ? "mx-auto w-full max-w-5xl text-center"
+          : "w-full"
+      }
+    >
+      <p className="font-semibold uppercase tracking-[0.3em] text-teal-400">
         {subtitle}
       </p>
 
-      <h2 className="mt-3 text-4xl md:text-5xl font-bold text-white">
+      <h2
+        className={`mt-4 text-4xl font-bold leading-tight text-white md:text-5xl ${
+          center
+            ? "mx-auto max-w-5xl"
+            : ""
+        }`}
+      >
         {title}
       </h2>
 
       {description && (
-        <p className="mx-auto mt-6 max-w-3xl leading-8 text-gray-300">
+        <p
+          className={`mt-6 max-w-3xl leading-8 text-gray-300 ${
+            center
+              ? "mx-auto text-center"
+              : ""
+          }`}
+        >
           {description}
         </p>
       )}
-
     </div>
   );
 }

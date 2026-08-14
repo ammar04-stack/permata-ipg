@@ -9,17 +9,21 @@ export default function AdminLayout({
   return (
     <div className="flex min-h-screen bg-slate-100">
 
+      {/* Sidebar */}
       <Sidebar />
 
-      <main className="flex-1">
+      {/* Bahagian kanan */}
+      <div className="min-w-0 flex-1">
 
+        {/* Topbar */}
         <Topbar />
 
-        <div className="p-8">
+        {/* Content */}
+        <main className="min-h-[calc(100vh-5rem)] p-8">
           {children}
-        </div>
+        </main>
 
-      </main>
+      </div>
 
     </div>
   );

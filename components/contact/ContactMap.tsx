@@ -1,7 +1,14 @@
 import Container from "@/components/common/Container";
-import { contact } from "@/data/contact";
 
-export default function ContactMap() {
+import { SiteSettings } from "@/lib/types/settings";
+
+interface Props {
+  settings: SiteSettings | null;
+}
+
+export default function ContactMap({
+  settings,
+}: Props) {
   return (
     <section className="bg-slate-950 pb-24">
 
@@ -21,14 +28,25 @@ export default function ContactMap() {
 
         <div className="overflow-hidden rounded-3xl border border-slate-800 shadow-xl">
 
-          <iframe
-            src={contact.maps}
-            width="100%"
-            height="500"
-            loading="lazy"
-            allowFullScreen
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+          {settings?.maps_url ? (
+            <iframe
+              src={settings.maps_url}
+              width="100%"
+              height="500"
+              loading="lazy"
+              allowFullScreen
+              referrerPolicy="no-referrer-when-downgrade"
+              className="border-0"
+            />
+          ) : (
+            <div className="flex h-[500px] items-center justify-center bg-slate-900">
+
+              <p className="text-gray-500">
+                Peta lokasi belum ditetapkan.
+              </p>
+
+            </div>
+          )}
 
         </div>
 

@@ -1,41 +1,74 @@
 "use client";
 
-import { useState } from "react";
-
-import ProgramHeader from "@/components/admin/program/ProgramHeader";
-import ProgramList from "@/components/admin/program/ProgramList";
-import ProgramModal from "@/components/admin/program/ProgramModal";
-import ProgramForm from "@/components/admin/program/ProgramForm";
-import ConfirmDialog from "@/components/admin/common/ConfirmDialog";
-import { Program } from "@/lib/types/program";
 import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import PageHeader from "@/components/admin/common/PageHeader";
+import SearchInput from "@/components/admin/common/SearchInput";
+import FormModal from "@/components/admin/common/FormModal";
+import ConfirmDialog from "@/components/admin/common/ConfirmDialog";
+
+import ProgramList from "@/components/admin/program/ProgramList";
+import ProgramForm from "@/components/admin/program/ProgramForm";
+
+import {
+  getPrograms,
   deleteProgram,
 } from "@/lib/services/program.service";
 
-import {
-  deleteProgramImage,
-} from "@/lib/services/storage.service";
-
-import { useRouter } from "next/navigation";
+import { Program } from "@/lib/types/program";
 
 export default function ProgramPage() {
-
   // =========================
   // STATE
   // =========================
+
+  const [programs, setPrograms] = useState<Program[]>([]);
+  const [search, setSearch] = useState("");
 
   const [open, setOpen] = useState(false);
 
   const [selectedProgram, setSelectedProgram] =
     useState<Program | null>(null);
 
-  const [deleteOpen, setDeleteOpen] =
-    useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const [selectedDelete, setSelectedDelete] =
     useState<Program | null>(null);
-  
-  const router = useRouter();
+
+// =========================
+// LOAD DATA
+// =========================
+
+useEffect(() => {
+  const fetchPrograms = async () => {
+    const data = await getPrograms();
+    setPrograms(data);
+  };
+
+  fetchPrograms();
+}, []);
+
+async function loadPrograms() {
+  const data = await getPrograms();
+  setPrograms(data);
+}
+
+  // =========================
+  // SEARCH
+  // =========================
+
+  const filteredPrograms = useMemo(() => {
+    return programs.filter((program) =>
+      program.title
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    );
+  }, [programs, search]);
 
   // =========================
   // EDIT
@@ -55,17 +88,39 @@ export default function ProgramPage() {
     setDeleteOpen(true);
   };
 
+  async function confirmDelete() {
+    if (!selectedDelete) return;
+
+    await deleteProgram(selectedDelete.id);
+
+    await loadPrograms();
+
+    setDeleteOpen(false);
+  }
+
   return (
     <>
-      <ProgramHeader
+      <PageHeader
+        title="Pengurusan Program"
+        description="Tambah dan urus program PERMATA IPG."
+        buttonLabel="+ Tambah Program"
         onAdd={() => {
           setSelectedProgram(null);
           setOpen(true);
         }}
       />
 
-      <div className="mt-10">
+      <div className="mt-8">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Cari Program..."
+        />
+      </div>
+
+      <div className="mt-8">
         <ProgramList
+          programs={filteredPrograms}
           onEdit={handleEdit}
           onDelete={handleDelete}
         />
@@ -73,7 +128,7 @@ export default function ProgramPage() {
 
       {/* Modal Tambah / Edit */}
 
-      <ProgramModal
+      <FormModal
         open={open}
         title={
           selectedProgram
@@ -84,9 +139,12 @@ export default function ProgramPage() {
       >
         <ProgramForm
           program={selectedProgram}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            setOpen(false);
+            loadPrograms();
+          }}
         />
-      </ProgramModal>
+      </FormModal>
 
       {/* Modal Padam */}
 
@@ -99,24 +157,7 @@ export default function ProgramPage() {
             : ""
         }
         onCancel={() => setDeleteOpen(false)}
-        onConfirm={async () => {
-  if (!selectedDelete) return;
-
-  try {
-    await deleteProgramImage(selectedDelete.cover);
-
-    await deleteProgram(selectedDelete.id);
-
-    router.refresh();
-
-    setDeleteOpen(false);
-
-  } catch (err) {
-    console.error(err);
-
-    alert("Gagal memadam program.");
-  }
-}}
+        onConfirm={confirmDelete}
       />
     </>
   );

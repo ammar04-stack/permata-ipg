@@ -1,42 +1,59 @@
 export default function VisionMission() {
   return (
-    <section className="bg-[#06131A] py-24">
+    <section className="bg-[#06131A] px-6 py-16 lg:px-10">
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-6 md:grid-cols-2">
+      {/* Container utama - paksa ke tengah */}
+      <div className="flex w-full justify-center">
 
-        <div className="rounded-3xl bg-teal-500 p-10">
+        {/* Grid Visi & Misi */}
+        <div className="grid w-full max-w-5xl gap-8 md:grid-cols-2">
 
-          <h2 className="mb-6 text-3xl font-bold text-white">
-            Visi
-          </h2>
+          {/* ================= VISI ================= */}
 
-          <p className="text-lg leading-8 text-white">
+          <div className="rounded-3xl bg-teal-500 p-10">
 
-            Menjadi persatuan mahasiswa yang progresif,
-            berintegriti serta menjadi wadah pembangunan
-            mahasiswa anak Terengganu.
+            <h2 className="mb-6 text-3xl font-bold text-white">
+              Visi
+            </h2>
 
-          </p>
+            <p className="text-lg leading-8 text-white">
+              Menjadi persatuan mahasiswa yang progresif,
+              berintegriti serta menjadi wadah pembangunan
+              mahasiswa anak Terengganu.
+            </p>
 
-        </div>
+          </div>
 
-        <div className="rounded-3xl bg-white p-10">
 
-          <h2 className="mb-6 text-3xl font-bold text-slate-900">
-            Misi
-          </h2>
+          {/* ================= MISI ================= */}
 
-          <ul className="space-y-4 text-lg leading-8 text-gray-700">
+          <div className="rounded-3xl bg-white p-10">
 
-            <li>• Memperkasa kebajikan ahli.</li>
+            <h2 className="mb-6 text-3xl font-bold text-slate-900">
+              Misi
+            </h2>
 
-            <li>• Melahirkan pemimpin mahasiswa berkualiti.</li>
+            <ul className="space-y-4 text-lg leading-8 text-gray-700">
 
-            <li>• Mengukuhkan hubungan bersama komuniti.</li>
+              <li>
+                • Memperkasa kebajikan ahli.
+              </li>
 
-            <li>• Menjadi penghubung antara mahasiswa dan alumni.</li>
+              <li>
+                • Melahirkan pemimpin mahasiswa berkualiti.
+              </li>
 
-          </ul>
+              <li>
+                • Mengukuhkan hubungan bersama komuniti.
+              </li>
+
+              <li>
+                • Menjadi penghubung antara mahasiswa dan alumni.
+              </li>
+
+            </ul>
+
+          </div>
 
         </div>
 

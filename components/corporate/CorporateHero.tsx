@@ -34,14 +34,14 @@ export default function CorporateHero() {
 
           <Link
             href="#about"
-            className="rounded-xl bg-teal-500 px-8 py-4 font-semibold text-white transition hover:bg-teal-600"
+            className="flex h-8 min-w-[90px] items-center justify-center rounded-full bg-teal-500 px-6 text-sm font-semibold text-white transition-all duration-300 hover:bg-teal-400"
           >
             Kenali Kami
           </Link>
 
           <Link
             href="/"
-            className="rounded-xl border border-white px-8 py-4 font-semibold text-white transition hover:bg-white hover:text-black"
+            className="flex h-8 min-w-[105px] items-center justify-center rounded-full border border-white/80 px-6 text-sm font-semibold text-white transition-all duration-300 hover:border-teal-400 hover:text-teal-400"
           >
             Kembali
           </Link>
