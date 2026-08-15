@@ -8,7 +8,73 @@ import {
 import {
   getGalleryByProgram,
 } from "@/lib/services/gallery.service";
+import type { Metadata } from "next";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+
+  const program = await getProgram(slug);
+
+  if (!program) {
+    return {
+      title: "Program Tidak Ditemui | PERMATA IPG",
+      description: "Maklumat program tidak ditemui.",
+    };
+  }
+
+  const programUrl = `https://permata-ipg.vercel.app/program/${program.slug}`;
+
+  return {
+    title: program.title,
+
+    description:
+      program.description ||
+      `Maklumat program ${program.title} anjuran PERMATA IPG.`,
+
+    alternates: {
+      canonical: programUrl,
+    },
+
+    openGraph: {
+      title: program.title,
+
+      description:
+        program.description ||
+        `Maklumat program ${program.title} anjuran PERMATA IPG.`,
+
+      url: programUrl,
+
+      siteName: "PERMATA IPG",
+
+      locale: "ms_MY",
+
+      type: "article",
+
+      images: [
+        {
+          url: program.cover,
+          alt: program.title,
+        },
+      ],
+    },
+
+    twitter: {
+      card: "summary_large_image",
+
+      title: program.title,
+
+      description:
+        program.description ||
+        `Maklumat program ${program.title} anjuran PERMATA IPG.`,
+
+      images: [program.cover],
+    },
+  };
+}
 
 export default async function ProgramPage({
   params,
