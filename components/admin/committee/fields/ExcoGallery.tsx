@@ -4,18 +4,23 @@ import Image from "next/image";
 import { useState } from "react";
 import { X, Upload } from "lucide-react";
 
-import { supabase } from "@/lib/supabase";
+import {
+  createClient,
+} from "@/lib/auth/client";
 
 interface Props {
   images: string[] | string;
-  setImages: React.Dispatch<React.SetStateAction<string[]>>;
+  setImages: React.Dispatch<
+    React.SetStateAction<string[]>
+  >;
 }
 
 export default function ExcoGallery({
   images,
   setImages,
 }: Props) {
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] =
+    useState(false);
 
   // =====================================================
   // NORMALISE IMAGES
@@ -39,12 +44,14 @@ export default function ExcoGallery({
 
       if (trimmed.startsWith("[")) {
         try {
-          const parsed = JSON.parse(trimmed);
+          const parsed =
+            JSON.parse(trimmed);
 
           if (Array.isArray(parsed)) {
             return parsed.filter(
               (item): item is string =>
-                typeof item === "string" &&
+                typeof item ===
+                  "string" &&
                 item.trim() !== ""
             );
           }
@@ -75,21 +82,42 @@ export default function ExcoGallery({
       return;
     }
 
+    const supabase = createClient();
+
     try {
       setUploading(true);
 
+      // Semak sesi admin
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      console.log(
+        "EXCO STORAGE USER:",
+        user?.email ?? "Tiada sesi"
+      );
+
+      if (!user) {
+        throw new Error(
+          "Sesi pentadbir tidak ditemui."
+        );
+      }
+
       const newUrls: string[] = [];
 
-      for (const file of Array.from(files)) {
-        const fileExt =
-          file.name.split(".").pop();
+      for (
+        const file of Array.from(files)
+      ) {
+        const safeFileName =
+          file.name
+            .replace(/\s+/g, "-")
+            .replace(
+              /[^a-zA-Z0-9._-]/g,
+              ""
+            );
 
-const safeFileName = file.name
-  .replace(/\s+/g, "-")
-  .replace(/[^a-zA-Z0-9._-]/g, "");
-
-const fileName =
-  `${crypto.randomUUID()}-${safeFileName}`;
+        const fileName =
+          `${crypto.randomUUID()}-${safeFileName}`;
 
         const filePath =
           `exco/${fileName}`;
@@ -112,6 +140,15 @@ const fileName =
           );
 
         if (uploadError) {
+          console.error(
+            "=== EXCO UPLOAD ERROR ==="
+          );
+
+          console.error(
+            "MESSAGE:",
+            uploadError.message
+          );
+
           throw uploadError;
         }
 
@@ -123,7 +160,9 @@ const fileName =
           data: publicUrlData,
         } = supabase.storage
           .from("committee")
-          .getPublicUrl(filePath);
+          .getPublicUrl(
+            filePath
+          );
 
         newUrls.push(
           publicUrlData.publicUrl
@@ -135,8 +174,9 @@ const fileName =
         ...newUrls,
       ]);
 
-      // reset input
+      // Reset input
       e.target.value = "";
+
     } catch (error) {
       console.error(
         "Gagal memuat naik gambar EXCO:",
@@ -146,6 +186,7 @@ const fileName =
       alert(
         "Gagal memuat naik gambar EXCO."
       );
+
     } finally {
       setUploading(false);
     }
@@ -192,7 +233,20 @@ const fileName =
       return;
     }
 
+    const supabase = createClient();
+
     try {
+      const {
+        data: { user },
+      } =
+        await supabase.auth.getUser();
+
+      if (!user) {
+        throw new Error(
+          "Sesi pentadbir tidak ditemui."
+        );
+      }
+
       // ===============================================
       // PADAM DARIPADA STORAGE
       // ===============================================
@@ -203,13 +257,23 @@ const fileName =
       if (storagePath) {
         const {
           error: deleteError,
-        } = await supabase.storage
-          .from("committee")
-          .remove([
-            storagePath,
-          ]);
+        } =
+          await supabase.storage
+            .from("committee")
+            .remove([
+              storagePath,
+            ]);
 
         if (deleteError) {
+          console.error(
+            "=== EXCO DELETE ERROR ==="
+          );
+
+          console.error(
+            "MESSAGE:",
+            deleteError.message
+          );
+
           throw deleteError;
         }
       }
@@ -227,6 +291,7 @@ const fileName =
       setImages(
         updatedImages
       );
+
     } catch (error) {
       console.error(
         "Gagal memadam gambar EXCO:",
@@ -251,6 +316,7 @@ const fileName =
       {/* ================================================= */}
 
       <div>
+
         <label className="mb-3 block font-medium text-slate-700">
           Gambar EXCO
         </label>
@@ -294,11 +360,14 @@ const fileName =
             onChange={handleUpload}
             className="hidden"
           />
+
         </label>
 
         <p className="mt-2 text-sm text-slate-500">
-          Anda boleh memilih lebih daripada satu gambar.
+          Anda boleh memilih lebih
+          daripada satu gambar.
         </p>
+
       </div>
 
       {/* ================================================= */}
@@ -307,9 +376,11 @@ const fileName =
 
       {safeImages.length === 0 && (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+
           <p className="text-sm text-slate-500">
             Tiada gambar EXCO.
           </p>
+
         </div>
       )}
 
@@ -327,11 +398,14 @@ const fileName =
                 key={`${image}-${index}`}
                 className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"
               >
+
                 <div className="relative aspect-[4/3]">
 
                   <Image
                     src={image}
-                    alt={`Gambar EXCO ${index + 1}`}
+                    alt={`Gambar EXCO ${
+                      index + 1
+                    }`}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover"
