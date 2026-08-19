@@ -8,6 +8,22 @@ export default async function ExcoSection() {
   const committees =
     await getCommitteeByGroup("EXCO");
 
+    console.log(
+  "JUMLAH EXCO:",
+  committees.length
+);
+
+console.log(
+  "DATA EXCO:",
+  committees.map((item) => ({
+    id: item.id,
+    name: item.name,
+    group_name: item.group_name,
+    active: item.active,
+    display_order: item.display_order,
+  }))
+);
+
   return (
     <section className="bg-slate-950 py-24">
 
